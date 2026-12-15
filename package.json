@@ -1,0 +1,15 @@
+{
+  "name": "make-dinner-together",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node compile.mjs && bash scripts/build.sh",
+    "validate": "node scripts/validate-artifact.mjs",
+    "start": "node server.mjs",
+    "test": "node compile.mjs && node test.mjs",
+    "deploy": "netlify deploy --prod --build"
+  },
+  "dependencies": {
+    "@netlify/blobs": "^11.1.13"
+  }
+}
