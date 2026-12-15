@@ -1,36 +1,149 @@
-# Make Dinner Together
+<p align="center">
+  <img src="docs/images/banner.png" alt="Make Dinner Together: two phones, one recipe. Six dishes: black bean tacos, lemon chickpea pasta, halloumi wraps, shakshuka, veggie fried rice and peanut noodle bowls." width="100%">
+</p>
 
-Use Node 22.13+ or Node 24. No package installation, accounts or API keys required.
+<p align="center">
+  <a href="https://make-dinner-together.netlify.app"><b>🍳 Open the live app</b></a>
+  &nbsp;·&nbsp; <a href="#-run-it-on-your-wi-fi">💻 Run it locally</a>
+  &nbsp;·&nbsp; <a href="#-under-the-hood">🧠 How it works</a>
+</p>
 
-1. Run `npm start` in this directory. On a Mac you can also run Start.command.
-2. Keep the computer awake and both phones on the same trusted Wi-Fi. Allow incoming connections if prompted. Open the printed LAN address (usually 192.168.x.x or 10.x.x.x) on the first phone. The loopback address only works on the server computer.
-3. Pick a recipe, check ingredients, start a session and share the invite. The other cook opens the link and enters a name. For a one-browser demo, choose Try it on this device and join in the new tab.
-4. Reopen the same URL in the same browser to reconnect. For the demo guest, retain the second=1 parameter. Keep the server running until both cooks finish.
+Make Dinner Together turns a recipe into a plan for **two cooks with two phones**. Each phone shows only that cook's next step. Timers are shared live, either cook can hand off a step, and both phones show "Dinner's ready" at the end. There are no accounts, and the only thing you share is the invite link.
 
-## Install it like an app
+## 🎬 See it in action
 
-Make Dinner Together is a Progressive Web App. On Android, Chrome offers Install app in the header or browser menu. On iPhone, open it in Safari, tap Share, then Add to Home Screen. It then opens full screen from its own icon, and the home screen offers to continue the kitchen you were cooking in.
+<p align="center">
+  <img src="docs/images/demo.gif" alt="Animated demo: Alex and Sam pick black bean tacos, share an invite, cook their own steps with shared timers, hand off the filling, hear the time's-up alarm, and finish dinner together." width="600">
+</p>
 
-Installing, offline launch and keeping the screen awake need HTTPS (or localhost on the server computer). Over the plain-HTTP local server phones can still add a home-screen shortcut, but it opens as a normal browser tab. Host the Worker on HTTPS for the full app experience. On iPhone the installed app keeps its own storage separate from Safari, so start and join a session in the same place you will cook in, and remember invite links open in Safari.
+<sub>Recorded from the real app by <code>docs/capture.mjs</code>: two browser phones cooking the black bean tacos. Frame 9 skips ahead seven minutes so you don't have to wait for the timer.</sub>
 
-To change the icon, edit src/icons/icon.svg and re-render icon-180.png, icon-192.png and icon-512.png from it at those sizes.
+## 🍽️ How a dinner works
 
-## Implementation
+<p align="center"><img src="docs/images/how-it-works.png" alt="Four steps: 1 pick a recipe, 2 send the invite, 3 cook in parallel with shared timers, 4 hand off steps and finish." width="100%"></p>
 
-The Node adapter serves the same fetch handler as the Worker. SQLite persists sessions in dinners.sqlite. Each session uses two random credentials in local storage and an unguessable invite. Anyone with an unused invite can take the second spot. Clearing site data loses your seat. Sessions are deleted a week after they were created. The local server is for a trusted network only and uses plain HTTP. Stop with Ctrl+C. Delete dinners.sqlite while stopped to clear all sessions.
+Every recipe is planned for two cooks working in parallel. Steps that need the other cook's work wait for it, so you never chop salsa onions that haven't been diced yet:
 
-When one of your timers reaches zero the phone chimes and vibrates, and it does the same when your partner asks for a hand. Sound starts working after your first tap. Over HTTPS the screen stays awake while cooking; the plain-HTTP local server cannot ask for that, so turn off auto-lock instead. Undo reopens your last finished step until the next step that depends on it has started. Visible pages poll every second and on wake. The server stores deadlines and clients estimate server clock offset. A timer reaching zero never marks food done. Confirm when the food is ready. A delay extends the current deadline or untimed estimate, while dependent work waits for actual completion. Handing off a task transfers just that step, including its timer. If you hold two steps, switch between them below the main instruction. Taps retry automatically on a flaky connection and are applied at most once. If a tap is refused, for example because your partner just took that step, a short message explains why.
+<p align="center"><img src="docs/images/timeline.png" alt="Timeline for black bean tacos: Cook 1 preps beans, softens onion, cooks the filling, sets it out and fills the tacos; Cook 2 chops toppings, mixes salsa, warms tortillas and tops the tacos. 22 minutes together instead of 34 alone." width="100%"></p>
 
-Edit src, then run npm test to regenerate worker/index.js and run the two-client simulation. Run npm run build to produce the Worker artifact. Hosted Worker deployments need a DB binding and drizzle/0000_kitchens.sql applied. For account-free remote access use a host that allows anonymous requests.
+| | Recipe | Together | Who does what |
+|---|---|:---:|---|
+| 🌮 | **Black Bean Tacos** | 22 min | One cook makes the spiced bean filling, the other makes the salsa and warms the tortillas |
+| 🍝 | **Lemon Chickpea Pasta** | 24 min | Spaghetti on one side, crispy garlic chickpeas and garnish on the other |
+| 🌯 | **Crispy Halloumi Wraps** | 18 min | Golden halloumi and warm flatbreads, plus slaw and mint yogurt |
+| 🍳 | **Shakshuka with Herb Yogurt** | 28 min | Pepper and tomato sauce, then eggs, toast and herb yogurt |
+| 🍚 | **Veggie Fried Rice** | 16 min | Wok work on one side, eggs and sauce on the other |
+| 🥜 | **Peanut Noodle Bowls** | 21 min | Crispy tofu, noodles, peanut sauce and crunchy vegetables |
 
-## Deploy
+All six are vegetarian and serve two. The list of ingredients, the equipment and every step are in the app before you start.
 
-Live at https://make-dinner-together.netlify.app (Netlify project make-dinner-together). To redeploy after changes, run `npm test`, then `npm run deploy`. That needs the Netlify CLI logged in to the account that owns the project.
+## ✨ Made for a busy kitchen
 
-On Netlify, netlify/functions/app.mjs serves every path with the same fetch handler and stores sessions in Netlify Blobs (store "kitchens"), through netlify/blob-store.mjs. Writes are conditional on the ETag, so simultaneous taps behave the same as with SQLite. `npm install` is only needed for deploying; `npm start` and `npm test` use Node alone.
+| | |
+|---|---|
+| ⏱️ **Shared timers** | Both phones count down from the same deadline on the server, so they always agree. Running late? *Need 2 more minutes* extends the timer for both of you. |
+| 🔔 **Time's-up alarm** | Your phone chimes and vibrates, and the timer pulses red. The app never marks food done on its own; you confirm when it really is. |
+| 🤝 **Handoffs** | *Ask Sam to take over* sends one step, with its timer still running, to your partner's phone. Their phone chimes so they don't miss it. |
+| ↶ **Undo** | Tapped *Step done* too early? Undo works until the next step that depends on it has started. |
+| 📶 **Patchy Wi-Fi friendly** | Taps retry by themselves and count only once. If a tap can't count, for example because your partner just took that step, a short message says why. |
+| 📱 **Installable app** | Add it to your home screen and it opens full screen, keeps the screen awake and offers to *continue cooking* where you left off. |
 
-## Manual browser check
+### Install it on your phone
 
-Create tacos as Alex in browser A. Join as Sam in B. Start both prep timers. Complete bean prep, onion and topping prep. Start filling, add two minutes and check B can still make salsa. Finish salsa and check B waits for filling. Ask B to take over the filling. Accept, reload A and compare timers. Finish filling on B. Warm tortillas on B while A sets out filling. Fill on A, top on B, and check both screens for Dinner’s ready.
+- **Android (Chrome):** tap **Install app** in the header, or choose it from the browser menu.
+- **iPhone (Safari):** tap **Share**, then **Add to Home Screen**.
 
-An optional browser test starts a temporary server with an in-memory database and launches two Chromium instances. Run `npm install --no-save playwright`, `npx playwright install chromium`, then `node browser-test.cjs`. Playwright is only needed for this test.
+Installing, opening without internet and keeping the screen awake all need HTTPS, which the [live app](https://make-dinner-together.netlify.app) has. On iPhone the installed app keeps its storage separate from Safari, and invite links always open in Safari. Start or join a session where you plan to cook.
+
+## 💻 Run it on your Wi-Fi
+
+You need Node 22.13+ (or Node 24). No packages, accounts or API keys.
+
+```sh
+npm start          # or double-click Start.command on a Mac
+```
+
+1. Keep the computer awake and both phones on the same trusted Wi-Fi. Allow incoming connections if asked.
+2. Open the printed LAN address (usually `192.168.x.x` or `10.x.x.x`) on the first phone. The loopback address only works on the computer itself.
+3. Pick a recipe, start a session and share the invite. For a one-browser demo, choose **Try it on this device** and join in the new tab.
+4. To reconnect, reopen the same URL in the same browser. Keep the server running until you both finish.
+
+The local server uses plain HTTP and is meant for a trusted network only. Stop it with Ctrl+C. Sessions are saved in `dinners.sqlite`; delete that file while the server is stopped to clear them all.
+
+## 🧠 Under the hood
+
+<p align="center"><img src="docs/images/architecture.png" alt="Both phones send requests to one fetch handler, src/api.js, which stores kitchens in SQLite locally, Netlify Blobs in production, or Cloudflare D1." width="100%"></p>
+
+- **One fetch handler, three homes.** `src/api.js` runs unchanged on Node with SQLite (`server.mjs`), Netlify Functions with Blobs (`netlify/`), and Cloudflare Workers with D1 (`worker/`, `drizzle/`). The storage interface has four methods: `get`, `insert`, `update` and `purge`.
+- **No lost taps.** Every write is conditional: a version number in SQL, an ETag in Blobs. If both cooks tap at the same moment, one write wins and the other is retried against the fresh state.
+- **Clocks that agree.** The server stores timer deadlines, and each phone estimates its offset from the server clock on every poll.
+- **Privacy by default.** Each cook holds a random key in local storage, and invites are unguessable links. Anyone with an unused invite can take the second seat. Clearing site data loses your seat. Sessions are deleted after a week.
+- **One page, no framework.** `compile.mjs` inlines the HTML, CSS, JavaScript, food art, icons, manifest and service worker into a single `worker/index.js`.
+
+<details>
+<summary><b>Project layout</b></summary>
+
+```
+src/
+  recipes.js     recipes and step dependencies (shared by server and browser)
+  api.js         game rules, storage interface, routes
+  client.js      the phone UI: rendering, polling, timers, alarms, install
+  page.html, style.css, sw.js, menu.jpg, art/, icons/
+server.mjs       local Node server with SQLite
+netlify/         Netlify Function and Blobs storage adapter
+worker/index.js  generated bundle (run npm test or node compile.mjs)
+docs/            README images, demo GIF and the scripts that make them
+```
+</details>
+
+## 🧪 Develop and test
+
+Edit files in `src/`, then:
+
+```sh
+npm test           # rebuild, then cook every recipe end to end on SQLite and Blobs
+```
+
+The tests also check that each recipe's advertised time matches its critical path, that steps only wait on earlier steps, and that the waiting messages, refusals, undo, alarms and storage edge cases behave as expected.
+
+**Optional browser test.** This launches two Chromium browsers against a temporary server:
+
+```sh
+npm install --no-save playwright && npx playwright install chromium
+node browser-test.cjs
+```
+
+**Refresh the README visuals** after changing recipes or the UI:
+
+```sh
+node docs/capture.mjs && python3 docs/make-gif.py    # needs Playwright and Pillow
+```
+
+<details>
+<summary><b>Manual two-browser checklist</b></summary>
+
+1. Create the tacos as Alex in browser A, and join as Sam in browser B.
+2. Start both prep timers. Complete the bean prep, the onion and the topping prep.
+3. Start the filling, add two minutes, and check that B can still make the salsa.
+4. Finish the salsa and check that B waits for the filling.
+5. Ask B to take over the filling. Accept, reload A, and compare the timers.
+6. Finish the filling on B. Warm the tortillas on B while A sets out the filling.
+7. Fill on A and top on B. Both screens should show **Dinner's ready**.
+</details>
+
+To change the app icon, edit `src/icons/icon.svg`, then re-render `icon-180.png`, `icon-192.png` and `icon-512.png` from it at those sizes.
+
+## 🚀 Deploy
+
+The app is live at **https://make-dinner-together.netlify.app**, from the Netlify project `make-dinner-together`.
+
+```sh
+npm install        # only deploying needs a package: @netlify/blobs
+npm test && npm run deploy
+```
+
+Deploying needs the Netlify CLI, logged in to the account that owns the project. On Netlify, `netlify/functions/app.mjs` serves every path, and sessions live in the Blobs store `kitchens`.
+
+**Cloudflare Workers** also works: run `npm run build` to produce `dist/`, add a D1 binding named `DB`, and apply `drizzle/0000_kitchens.sql`.
+
+<p align="center"><sub>Cooked up with 🍅, 🧄 and a lot of shared timers.</sub></p>

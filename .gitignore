@@ -3,3 +3,4 @@ site.tar.gz
 *.sqlite*
 node_modules/
 .netlify/
+docs/frames/
