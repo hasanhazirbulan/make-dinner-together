@@ -10,6 +10,17 @@
 
 Make Dinner Together turns a recipe into a plan for **two cooks with two phones**. Each phone shows only that cook's next step. Timers are shared live, either cook can hand off a step, and both phones show "Dinner's ready" at the end. There are no accounts, and the only thing you share is the invite link.
 
+## Project retrospective
+
+**Problem.** Two cooks can duplicate work and disagree on timing.
+
+**Engineering decision & trade-off.** Use dependency-based recipe steps and conditional versioned state writes with server deadlines.
+
+**What changed / evidence.** The two-phone workflow coordinates tasks and handoffs; tests walk recipes on SQLite and Blobs. Real kitchen time saved is not measured.
+
+**What I would do differently today.** Observe pairs cooking and compare time-to-completion with ordinary recipes; improve offline recovery and accessibility.
+
+
 ## 🎬 See it in action
 
 <p align="center">
